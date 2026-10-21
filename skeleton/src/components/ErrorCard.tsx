@@ -39,7 +39,7 @@ const ExpandMore = styled((props: ExpandMoreProps) => {
 }));
 
 type Props = {
-    error: Error;
+    error: unknown;
 };
 
 export const ErrorCard = ({ error }: Props): ReactNode => {
