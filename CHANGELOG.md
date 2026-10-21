@@ -1,3 +1,12 @@
+## [2.16.1](https://github.com/soliantconsulting/create-react-app/compare/v2.16.0...v2.16.1) (2026-10-21)
+
+
+### Bug Fixes
+
+* **skeleton:** accept the unknown the router hands errorComponent ([6886f53](https://github.com/soliantconsulting/create-react-app/commit/6886f5358b96ea9b7821ff513e30df1c5c2af301))
+* **skeleton:** handle an access token the provider does not return ([4745e45](https://github.com/soliantconsulting/create-react-app/commit/4745e454b0560502fa1803b32dd57b4c05ba211f))
+* **skeleton:** re-port structural sharing from query-core ([1e0bdb0](https://github.com/soliantconsulting/create-react-app/commit/1e0bdb0167777616a39990ef20d747f667be47cd))
+
 # [2.16.0](https://github.com/soliantconsulting/create-react-app/compare/v2.15.1...v2.16.0) (2026-08-19)
 
 
