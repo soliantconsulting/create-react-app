@@ -1,5 +1,4 @@
 import { JsonApiError } from "@jsonapi-serde/client";
-import { isPlainArray, isPlainObject } from "@tanstack/react-router";
 
 export const apiUrl = (path: string): URL => new URL(path, import.meta.env.VITE_APP_API_ENDPOINT);
 
@@ -72,6 +71,43 @@ const isTemporalEqual = (oldData: TemporalType, newData: TemporalType): boolean 
     return false;
 };
 
+// query-core keeps these internal, so they are copied from it rather than imported.
+const hasObjectPrototype = (value: unknown): value is object =>
+    Object.prototype.toString.call(value) === "[object Object]";
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+    if (!hasObjectPrototype(value)) {
+        return false;
+    }
+
+    const objectPrototype: unknown = Object.getPrototypeOf(value);
+
+    if (objectPrototype === null) {
+        return true;
+    }
+
+    const prototypeConstructor = (objectPrototype as { constructor?: unknown }).constructor;
+
+    if (prototypeConstructor === undefined) {
+        return true;
+    }
+
+    if (typeof prototypeConstructor !== "function") {
+        return false;
+    }
+
+    const { prototype } = prototypeConstructor as { prototype: unknown };
+
+    return (
+        hasObjectPrototype(prototype) &&
+        Object.hasOwn(prototype, "isPrototypeOf") &&
+        objectPrototype === Object.prototype
+    );
+};
+
+const isPlainArray = (value: unknown): value is unknown[] =>
+    Array.isArray(value) && value.length === Object.keys(value).length;
+
 const areSetsEquals = (a: Set<unknown>, b: Set<unknown>): boolean => {
     if (a.size !== b.size) {
         return false;
@@ -86,51 +122,74 @@ const areSetsEquals = (a: Set<unknown>, b: Set<unknown>): boolean => {
     return true;
 };
 
-const replaceArrayItems = (oldData: unknown[], newData: unknown[]): unknown[] => {
+const replaceItem = (oldItem: unknown, newItem: unknown, depth: number): unknown => {
+    if (
+        oldItem === null ||
+        newItem === null ||
+        typeof oldItem !== "object" ||
+        typeof newItem !== "object"
+    ) {
+        return newItem;
+    }
+
+    return extendedReplaceEqualDeep(oldItem, newItem, depth + 1);
+};
+
+const replaceArrayItems = (oldData: unknown[], newData: unknown[], depth: number): unknown[] => {
     const oldSize = oldData.length;
-    const newSize = newData.length;
-    const copy = [];
+    const copy = new Array<unknown>(newData.length);
     let equalItems = 0;
 
-    for (let i = 0; i < newSize; ++i) {
-        copy[i] = extendedReplaceEqualDeep(oldData[i], newData[i]);
+    for (const [index, newItem] of newData.entries()) {
+        const oldItem = oldData[index];
+        copy[index] = oldItem === newItem ? oldItem : replaceItem(oldItem, newItem, depth);
 
-        if (copy[i] === oldData[i]) {
+        if (copy[index] === oldItem && index < oldSize) {
             equalItems += 1;
         }
     }
 
-    return oldSize === newSize && equalItems === oldSize ? oldData : copy;
+    return oldSize === newData.length && equalItems === oldSize ? oldData : copy;
 };
 
 const replaceObjectProperties = (
     oldData: Record<string, unknown>,
     newData: Record<string, unknown>,
+    depth: number,
 ): Record<string, unknown> => {
-    const oldKeys = Object.keys(oldData);
+    const oldSize = Object.keys(oldData).length;
     const newKeys = Object.keys(newData);
-    const oldSize = oldKeys.length;
-    const newSize = newKeys.length;
     const copy: Record<string, unknown> = {};
     let equalItems = 0;
 
     for (const key of newKeys) {
-        copy[key] = extendedReplaceEqualDeep(oldData[key], newData[key]);
+        const oldItem = oldData[key];
+        const newItem = newData[key];
+        copy[key] = oldItem === newItem ? oldItem : replaceItem(oldItem, newItem, depth);
 
-        if (copy[key] === oldData[key]) {
+        if (copy[key] === oldItem && Object.hasOwn(oldData, key)) {
             equalItems += 1;
         }
     }
 
-    return oldSize === newSize && equalItems === oldSize ? oldData : copy;
+    return oldSize === newKeys.length && equalItems === oldSize ? oldData : copy;
 };
 
-/**
- * Custom implementation to support comparing non-JSON objects
- */
-export const extendedReplaceEqualDeep = (oldData: unknown, newData: unknown): unknown => {
+// Mirrors replaceEqualDeep from @tanstack/query-core, which is not extensible, with the
+// non-JSON values this app caches settled before the plain array and object branches.
+const maxDepth = 500;
+
+export const extendedReplaceEqualDeep = (
+    oldData: unknown,
+    newData: unknown,
+    depth = 0,
+): unknown => {
     if (oldData === newData) {
         return oldData;
+    }
+
+    if (depth > maxDepth) {
+        return newData;
     }
 
     if (oldData instanceof Set && newData instanceof Set) {
@@ -142,14 +201,11 @@ export const extendedReplaceEqualDeep = (oldData: unknown, newData: unknown): un
     }
 
     if (isPlainArray(oldData) && isPlainArray(newData)) {
-        return replaceArrayItems(oldData, newData);
+        return replaceArrayItems(oldData, newData, depth);
     }
 
     if (isPlainObject(oldData) && isPlainObject(newData)) {
-        return replaceObjectProperties(
-            oldData as Record<string, unknown>,
-            newData as Record<string, unknown>,
-        );
+        return replaceObjectProperties(oldData, newData, depth);
     }
 
     return newData;
