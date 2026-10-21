@@ -6,11 +6,7 @@ export const useAuthenticatedFetch = (): typeof fetch => {
 
     return useCallback(
         async (input: RequestInfo | URL, init?: RequestInit) => {
-            let accessToken: string;
-
-            try {
-                accessToken = await getAccessTokenSilently();
-            } catch {
+            const redirectToLogin = async (): Promise<Response> => {
                 const { location } = window;
                 await loginWithRedirect({
                     appState: {
@@ -20,6 +16,18 @@ export const useAuthenticatedFetch = (): typeof fetch => {
                 return new Promise(() => {
                     // Will never resolve
                 });
+            };
+
+            let accessToken: string | undefined;
+
+            try {
+                accessToken = await getAccessTokenSilently();
+            } catch {
+                return await redirectToLogin();
+            }
+
+            if (!accessToken) {
+                return await redirectToLogin();
             }
 
             const modifiedInit = init ?? {};
