@@ -3,6 +3,9 @@ import { Auth0Provider } from "@auth0/auth0-react";
 import { AuthGuard } from "#/components/AuthGuard/index.js";
 import { useAuthenticatedFetch } from "#/hooks/useAuthenticatedFetch.js";
 {%- endif %}
+{%- if features contains "api-wake" %}
+import { ApiWakeGate } from "#/components/ApiWakeGate/index.js";
+{%- endif %}
 import { InlineSpinner } from "#/components/InlineSpinner.js";
 import { MultiProvider } from "#/components/MultiProvider.js";
 import "@fontsource/roboto/300.css";
@@ -81,12 +84,23 @@ const App = (): ReactNode => {
 
     return (
         <QueryOptionsFactoryProvider factory={queryOptionsFactory}>
+            {%- if features contains "api-wake" %}
+            <ApiWakeGate>
+                <RouterProvider
+                    router={router}
+                    context={{ '{{' }}
+                        qof: queryOptionsFactory,
+                    }}
+                />
+            </ApiWakeGate>
+            {%- else %}
             <RouterProvider
                 router={router}
                 context={{ '{{' }}
                     qof: queryOptionsFactory,
                 }}
             />
+            {%- endif %}
         </QueryOptionsFactoryProvider>
     );
 };

@@ -1,8 +1,14 @@
 import { createContext, type ReactNode, useContext } from "react";
 import { createArticleQueryOptionsFactory } from "#/queries/article.js";
+{%- if features contains "api-wake" %}
+import { createWakeQueryOptionsFactory } from "#/queries/wake.js";
+{%- endif %}
 
 export const createQueryOptionsFactory = (authFetch: typeof fetch) => ({
     article: createArticleQueryOptionsFactory(authFetch),
+    {%- if features contains "api-wake" %}
+    wake: createWakeQueryOptionsFactory(authFetch),
+    {%- endif %}
 });
 
 export type QueryOptionsFactory = ReturnType<typeof createQueryOptionsFactory>;
