@@ -23,3 +23,16 @@ This reads `.sld-dns-control.json`, finds the deployed stack's `DistributionDoma
 and upserts the CNAME via the DNS control API. Only needed once after the initial deploy;
 subsequent deploys keep the same CloudFront domain.
 {%- endif %}
+{%- if features contains "api-wake" %}
+
+## Staging API wake-up
+
+The staging API scales to zero after a day without traffic. Staging builds set
+`VITE_APP_API_WAKE=true` (in `cdk/src/env-staging.ts`), so after sign-in `ApiWakeGate` calls the
+API's `GET /wake` endpoint and shows a "Starting the server" card, polling every 5 seconds, until
+the API reports it is ready. Starting usually takes 2 to 5 minutes; the card warns after 7 and
+gives up after 10.
+
+Production and local development leave the variable unset and skip the check. To try the gate
+locally, add `VITE_APP_API_WAKE=true` to `.env` and run an API that serves `/wake`.
+{%- endif %}
