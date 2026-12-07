@@ -81,25 +81,21 @@ const App = (): ReactNode => {
     const authFetch = fetch;
     {%- endif %}
     const queryOptionsFactory = createQueryOptionsFactory(authFetch);
+    const routerProvider = (
+        <RouterProvider
+            router={router}
+            context={{ '{{' }}
+                qof: queryOptionsFactory,
+            }}
+        />
+    );
 
     return (
         <QueryOptionsFactoryProvider factory={queryOptionsFactory}>
             {%- if features contains "api-wake" %}
-            <ApiWakeGate>
-                <RouterProvider
-                    router={router}
-                    context={{ '{{' }}
-                        qof: queryOptionsFactory,
-                    }}
-                />
-            </ApiWakeGate>
+            <ApiWakeGate>{routerProvider}</ApiWakeGate>
             {%- else %}
-            <RouterProvider
-                router={router}
-                context={{ '{{' }}
-                    qof: queryOptionsFactory,
-                }}
-            />
+            {routerProvider}
             {%- endif %}
         </QueryOptionsFactoryProvider>
     );

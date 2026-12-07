@@ -28,7 +28,8 @@ const presets = {
 } satisfies Record<string, Feature[]>;
 
 const presetName = process.argv[2] ?? "auth0";
-// Renders into the repository root (test-synth-* is gitignored) unless another parent directory is given.
+// Renders into the repository root (test-synth-* is gitignored) unless another parent directory
+// is given.
 const outputDir = process.argv[3] ?? fileURLToPath(new URL("..", import.meta.url));
 
 if (!Object.hasOwn(presets, presetName)) {

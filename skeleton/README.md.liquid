@@ -27,12 +27,18 @@ subsequent deploys keep the same CloudFront domain.
 
 ## Staging API wake-up
 
+This needs an API created with the scale-to-zero feature (create-taxum-api or create-koa-api).
+Without it the API has no `/wake` endpoint, and staging shows the error card on every load.
+
 The staging API scales to zero after a day without traffic. Staging builds set
 `VITE_APP_API_WAKE=true` (in `cdk/src/env-staging.ts`), so after sign-in `ApiWakeGate` calls the
 API's `GET /wake` endpoint and shows a "Starting the server" card, polling every 5 seconds, until
-the API reports it is ready. Starting usually takes 2 to 5 minutes; the card warns after 7 and
-gives up after 10.
+the API reports it is ready. Starting usually takes 2 to 5 minutes. The card warns 7 minutes and
+gives up 10 minutes after the server started, or after the page opened when the API doesn't know
+when it started, so someone arriving in the middle of a start sees the warning sooner.
 
-Production and local development leave the variable unset and skip the check. To try the gate
-locally, add `VITE_APP_API_WAKE=true` to `.env` and run an API that serves `/wake`.
+Production (`cdk/src/env-production.ts`) and local development (`.env`) set the variable to
+`false` and skip the check. To try the gate locally, run an API that serves `/wake` and put
+`VITE_APP_API_WAKE=true` in `.env.local`, which git ignores, rather than changing `.env`, which is
+committed.
 {%- endif %}

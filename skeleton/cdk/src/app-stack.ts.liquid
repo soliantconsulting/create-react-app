@@ -28,8 +28,9 @@ type BuildEnv = {
     {%- if features contains "api-wake" %}
     /**
      * "true" where the API scales to zero when idle and must be started through its wake endpoint.
+     * Required, so a value in `.env` never reaches a deployed build.
      */
-    VITE_APP_API_WAKE?: "true";
+    VITE_APP_API_WAKE: "true" | "false";
     {%- endif %}
     {%- if features contains "auth0" %}
     VITE_APP_AUTH0_DOMAIN: string;

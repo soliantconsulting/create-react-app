@@ -24,7 +24,8 @@ export const featuresTask: ListrTask<Partial<ProjectContext & AwsEnvContext & Fe
             const apiWake = await prompt.run<boolean>({
                 type: "toggle",
                 message:
-                    "Wait for a scale-to-zero staging API (calls its /wake endpoint after sign-in)?",
+                    "Wait for a scale-to-zero staging API? It calls the API's /wake endpoint " +
+                    "after sign-in, so the API must be created with the scale-to-zero feature.",
                 initial: false,
             });
 
