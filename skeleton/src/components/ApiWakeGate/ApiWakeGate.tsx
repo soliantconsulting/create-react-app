@@ -122,6 +122,7 @@ const WakeCheck = ({ children }: WakeCheckProps): ReactNode => {
         enabled: !gaveUp,
         refetchInterval: (query) =>
             query.state.data?.status === "starting" ? pollIntervalMs : false,
+        refetchIntervalInBackground: true,
         // TanStack's default delay doubles from 1 second, so these are 1, 2, 4 and 8 seconds.
         retry: (failureCount, error) => failureCount < 4 && isRetryable(error),
     });
