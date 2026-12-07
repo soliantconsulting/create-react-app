@@ -44,6 +44,11 @@ export const synthTask = createSynthTask(
                 list.push("src/hooks/useAuthenticatedFetch.ts");
             }
 
+            if (!context.features?.includes("api-wake")) {
+                list.push("src/components/ApiWakeGate");
+                list.push("src/queries/wake.ts");
+            }
+
             return list;
         },
     },

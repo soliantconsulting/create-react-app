@@ -40,9 +40,16 @@ const ExpandMore = styled((props: ExpandMoreProps) => {
 
 type Props = {
     error: unknown;
+    /**
+     * What to tell the user instead of the generic message, when the cause is known.
+     */
+    message?: ReactNode;
 };
 
-export const ErrorCard = ({ error }: Props): ReactNode => {
+export const ErrorCard = ({
+    error,
+    message = "An unexpected error occurred, please try again.",
+}: Props): ReactNode => {
     const [expanded, setExpanded] = useState(false);
 
     const errorDetails = JSON.stringify(
@@ -66,7 +73,7 @@ export const ErrorCard = ({ error }: Props): ReactNode => {
                 >
                     Something went wrong
                 </Typography>
-                <Typography>An unexpected error occurred, please try again.</Typography>
+                <Typography>{message}</Typography>
             </CardContent>
             <CardActions disableSpacing>
                 <Button component="a" href="/">
